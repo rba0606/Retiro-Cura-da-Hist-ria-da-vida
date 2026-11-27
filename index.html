@@ -194,10 +194,11 @@ var LABEL={nome:"Nome",whats:"WhatsApp",email:"E-mail",nasc:"Nascimento",cidade:
 var $=function(i){return document.getElementById(i)};
 var log=$("log"),inp=$("in"),form=$("f"),opts=$("opts"),act=$("act");
 function put(el){log.insertBefore(el,opts)}
-function clearLog(){while(log.firstChild&&log.firstChild!==opts)log.removeChild(log.firstChild)}
+function clearLog(){anchor=null;pend=false;while(log.firstChild&&log.firstChild!==opts)log.removeChild(log.firstChild)}
 log.appendChild(opts);log.appendChild(act);
 if(window.MutationObserver)new MutationObserver(function(){requestAnimationFrame(toEnd)}).observe(log,{childList:true,subtree:true});
-function toEnd(){log.scrollTop=log.scrollHeight}
+var anchor=null,pend=false;
+function toEnd(){var m=log.scrollHeight-log.clientHeight;if(anchor&&anchor.isConnected){var a=anchor.getBoundingClientRect().top-log.getBoundingClientRect().top+log.scrollTop-10;m=Math.min(m,Math.max(0,a))}log.scrollTop=m}
 if(window.ResizeObserver)new ResizeObserver(toEnd).observe(log);
 function fit(){var h=window.visualViewport?visualViewport.height:window.innerHeight;document.documentElement.style.setProperty("--vh",Math.round(h)+"px");document.documentElement.classList.toggle("kb",h<560);if(window.scrollY)window.scrollTo(0,0);toEnd()}
 if(window.visualViewport){visualViewport.addEventListener("resize",fit);visualViewport.addEventListener("scroll",fit)}
@@ -206,11 +207,11 @@ var i=0,data={},busy=false,wait=false;
 
 function robot(c){return '<svg class="'+c+'" viewBox="0 0 80 80" aria-hidden="true"><line x1="40" y1="9" x2="40" y2="17" stroke="#7d2f3a" stroke-width="3"/><circle class="ant rb-a" cx="40" cy="7" r="4"/><rect class="rb-h" x="7" y="28" width="7" height="12" rx="3"/><rect class="rb-h" x="66" y="28" width="7" height="12" rx="3"/><rect class="rb-w" x="14" y="16" width="52" height="38" rx="14"/><rect class="rb-h" x="20" y="22" width="40" height="26" rx="10"/><ellipse class="eye rb-e" cx="32" cy="33" rx="3.5" ry="4.5"/><ellipse class="eye rb-e" cx="48" cy="33" rx="3.5" ry="4.5"/><path class="mouth rb-m" d="M33 41 Q40 47 47 41"/><rect class="arm2 rb-h" x="10" y="58" width="9" height="15" rx="4.5"/><rect class="rb-h" x="22" y="56" width="36" height="20" rx="8"/><circle class="rb-a" cx="40" cy="66" r="4.5"/><rect class="arm rb-h" x="61" y="58" width="9" height="15" rx="4.5"/></svg>'}
 function mood(c,ms){var r=$("rbw").firstChild;if(!r)return;r.setAttribute("class","robot "+(c||""));if(ms)setTimeout(function(){r.setAttribute("class","robot")},ms)}
-function add(text,who){var d=document.createElement("div");d.className="m "+who;d.textContent=text;if(who==="bot"){var r=document.createElement("div");r.className="r";r.innerHTML=robot("av");r.appendChild(d);put(r)}else put(d);log.scrollTop=log.scrollHeight;return d}
+function add(text,who){if(who==="me"){anchor=null;pend=true}var d=document.createElement("div");d.className="m "+who;if(who==="bot"&&pend){anchor=d;pend=false}d.textContent=text;if(who==="bot"){var r=document.createElement("div");r.className="r";r.innerHTML=robot("av");r.appendChild(d);put(r)}else put(d);toEnd();return d}
 function bot(text,cb){
   var d=add("","bot");d.innerHTML='<span class="dots"><span></span><span></span><span></span></span>';
   mood("talk");
-  setTimeout(function(){d.textContent=text;log.scrollTop=log.scrollHeight;mood("");cb&&cb()},Math.min(1500,450+text.length*9));
+  setTimeout(function(){d.textContent=text;toEnd();mood("");cb&&cb()},Math.min(1500,450+text.length*9));
 }
 function botSeq(a,cb){(function n(k){if(k>=a.length)return cb&&cb();bot(a[k],function(){n(k+1)})})(0)}
 function clearUI(){opts.innerHTML="";act.innerHTML="";form.className="off"}
@@ -240,7 +241,7 @@ function faqAsk(f){
 function esc(x){var d=document.createElement("div");d.textContent=x;return d.innerHTML}
 function card(f,cb){
   var d=add("","bot");d.innerHTML='<span class="dots"><span></span><span></span><span></span></span>';mood("talk");
-  setTimeout(function(){d.className+=" card";d.textContent="";var h=document.createElement("div");h.className="ch";h.textContent=f.i+" "+f.q;var b=document.createElement("div");b.className="cb";b.textContent=f.a;d.appendChild(h);d.appendChild(b);log.scrollTop=log.scrollHeight;mood("");cb&&cb()},850);
+  setTimeout(function(){d.className+=" card";d.textContent="";var h=document.createElement("div");h.className="ch";h.textContent=f.i+" "+f.q;var b=document.createElement("div");b.className="cb";b.textContent=f.a;d.appendChild(h);d.appendChild(b);toEnd();mood("");cb&&cb()},850);
 }
 var MAPS="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(ENDERECO);
 var CAL="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Retiro Cura da História da Vida")+"&dates=20270205T193000/20270208T160000&ctz=America/Sao_Paulo&location="+encodeURIComponent(ENDERECO)+"&details="+encodeURIComponent("Leve: travesseiro, toalha e roupa de cama, higiene pessoal, Bíblia e caderno de anotações, garrafa de água e casaco.");
@@ -248,7 +249,7 @@ function lk(parent,label,url){var a=document.createElement("a");a.target="_blank
 function ticket(cond){
   var t=document.createElement("div");t.className="ticket";
   t.innerHTML='<div class="tk-h"><small>Resumo da inscrição</small><b>Cura da História da Vida</b></div><div class="tk-b"><div><span>Nome</span><strong>'+esc(data.nome)+'</strong></div><div><span>Início</span><strong>05/02/2027 · 19:30</strong></div><div><span>Fim</span><strong>08/02/2027 · 16:00</strong></div><div><span>Local</span><strong>Centro Mariápolis de Brasília</strong></div><div><span>Valor</span><strong>R$ 550,00</strong></div><div><span>Pagamento</span><strong>'+esc(cond)+'</strong></div></div>';
-  put(t);log.scrollTop=log.scrollHeight;
+  put(t);anchor=t;toEnd();
 }
 function confetti(){
   if(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches)return;
