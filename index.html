@@ -211,9 +211,9 @@ function add(text,who){if(who==="me"){anchor=null;pend=true}var d=document.creat
 function bot(text,cb){
   var d=add("","bot");d.innerHTML='<span class="dots"><span></span><span></span><span></span></span>';
   mood("talk");
-  setTimeout(function(){d.textContent=text;toEnd();mood("");cb&&cb()},Math.min(1500,450+text.length*9));
+  setTimeout(function(){d.textContent=text;toEnd();mood("");cb&&cb()},Math.min(3400,1200+text.length*22));
 }
-function botSeq(a,cb){(function n(k){if(k>=a.length)return cb&&cb();bot(a[k],function(){n(k+1)})})(0)}
+function botSeq(a,cb){(function n(k){if(k>=a.length)return cb&&cb();bot(a[k],function(){setTimeout(function(){n(k+1)},500)})})(0)}
 function clearUI(){opts.innerHTML="";act.innerHTML="";form.className="off"}
 function btn(parent,label,fn,cls){var b=document.createElement("button");b.textContent=label;if(cls)b.className=cls;b.onclick=fn;parent.appendChild(b)}
 
@@ -241,7 +241,7 @@ function faqAsk(f){
 function esc(x){var d=document.createElement("div");d.textContent=x;return d.innerHTML}
 function card(f,cb){
   var d=add("","bot");d.innerHTML='<span class="dots"><span></span><span></span><span></span></span>';mood("talk");
-  setTimeout(function(){d.className+=" card";d.textContent="";var h=document.createElement("div");h.className="ch";h.textContent=f.i+" "+f.q;var b=document.createElement("div");b.className="cb";b.textContent=f.a;d.appendChild(h);d.appendChild(b);toEnd();mood("");cb&&cb()},850);
+  setTimeout(function(){d.className+=" card";d.textContent="";var h=document.createElement("div");h.className="ch";h.textContent=f.i+" "+f.q;var b=document.createElement("div");b.className="cb";b.textContent=f.a;d.appendChild(h);d.appendChild(b);toEnd();mood("");cb&&cb()},1900);
 }
 var MAPS="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(ENDERECO);
 var CAL="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Retiro Cura da História da Vida")+"&dates=20270205T193000/20270208T160000&ctz=America/Sao_Paulo&location="+encodeURIComponent(ENDERECO)+"&details="+encodeURIComponent("Leve: travesseiro, toalha e roupa de cama, higiene pessoal, Bíblia e caderno de anotações, garrafa de água e casaco.");
