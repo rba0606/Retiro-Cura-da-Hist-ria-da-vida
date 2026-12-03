@@ -313,7 +313,7 @@ async function save(){
   var nome1=data.nome.split(" ")[0];
   var cond=({"PIX":"PIX em até 2 vezes","Cartão de crédito":"cartão de crédito em até 3x, com juros","Cartão de débito":"cartão de débito"})[data.pagto]||data.pagto;
   var servo=data.tipo==="Servo";
-  var apos=servo?"as orientações para os servos e o convite para o grupo de WhatsApp do retiro.":"os dados para concluir o pagamento de R$ 550,00 ("+cond+"). O retiro começa em 05/02 às 19:30 e termina em 08/02 às 16:00, no Centro Mariápolis de Brasília. Quando o pagamento for confirmado, você recebe o convite para o grupo de WhatsApp do retiro.";
+  var apos=servo?"as orientações para os servos. O convite para o grupo de WhatsApp do retiro chega no seu e-mail.":"os dados para concluir o pagamento de R$ 550,00 ("+cond+"). O retiro começa em 05/02 às 19:30 e termina em 08/02 às 16:00, no Centro Mariápolis de Brasília. Quando o pagamento for confirmado, você recebe o convite para o grupo de WhatsApp do retiro.";
   var okMsg=st==="ja"?"Você já tinha enviado a inscrição com esse WhatsApp, "+nome1+". Não precisa enviar de novo.":"Inscrição recebida, "+nome1+"! ✅\nSeus dados já foram enviados para a organização. A equipe responde com "+apos+"\n\nSe quiser, avise a equipe também pelo WhatsApp.";
   var msg=sheetOk?okMsg:"Obrigado, "+nome1+"! 🙏\nFalta só um passo: toque no botão “Enviar minha inscrição por WhatsApp” abaixo para a equipe receber os seus dados. A inscrição só vale depois de enviada.\n\nDepois disso, a equipe responde com "+apos+"";
   bot(msg,function(){
