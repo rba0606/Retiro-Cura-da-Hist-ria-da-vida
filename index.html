@@ -181,13 +181,15 @@ var STEPS = [
  {k:"whats",q:"Qual é o seu WhatsApp, com DDD?",v:function(t){var d=t.replace(/\D/g,"");return (d.length>=10&&d.length<=13)||"Digite o número com DDD, por exemplo 61 99999-9999."}},
  {k:"email",q:"E o seu e-mail?",v:function(t){return /^\S+@\S+\.\S+$/.test(t.trim())||"Esse e-mail parece incompleto. Confira e envie de novo."}},
  {k:"nasc",q:"Qual é a sua data de nascimento? (dd/mm/aaaa)",v:function(t){var m=t.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(!m)return "Use o formato dd/mm/aaaa.";var y=+m[3];return (y>1920&&y<2012&&+m[2]>=1&&+m[2]<=12&&+m[1]>=1&&+m[1]<=31)||"Confira a data informada."}},
- {k:"cidade",q:"Em qual cidade você mora?",v:function(t){return t.trim().length>=2||"Digite o nome da cidade."}},
+ {k:"cidade",only:"Cursista",q:"Em qual cidade você mora?",v:function(t){return t.trim().length>=2||"Digite o nome da cidade."}},
+ {k:"cev",only:"Servo",q:"Qual é o seu CEV?",ph:"Digite o nome do seu CEV",v:function(t){return t.trim().length>=2||"Digite o nome do seu CEV."}},
+ {k:"nivel",only:"Servo",q:"Qual é o seu nível formativo?",ph:"Digite o seu nível formativo",v:function(t){return t.trim().length>=2||"Digite o seu nível formativo."}},
  {k:"primeira",q:"É o seu primeiro retiro desse tipo?",c:["Sim, é o primeiro","Já participei de outros"]},
  {k:"saude",q:"Tem alguma restrição alimentar, alergia ou cuidado de saúde que a equipe deva saber?",c:["Nenhuma"],ph:"Ou escreva aqui"},
- {k:"pagto",q:"O valor do retiro é R$ 550,00. Qual forma de pagamento você prefere?\n\n• PIX: em até 2 vezes\n• Cartão de crédito: em até 3x (com juros)\n• Cartão de débito",c:["PIX","Cartão de crédito","Cartão de débito"],ph:"Escolha uma das opções",v:function(t){return ["PIX","Cartão de crédito","Cartão de débito"].indexOf(t)>-1||"Escolha uma das opções: PIX, Cartão de crédito ou Cartão de débito."}},
+ {k:"pagto",only:"Cursista",q:"O valor do retiro é R$ 550,00. Qual forma de pagamento você prefere?\n\n• PIX: em até 2 vezes\n• Cartão de crédito: em até 3x (com juros)\n• Cartão de débito",c:["PIX","Cartão de crédito","Cartão de débito"],ph:"Escolha uma das opções",v:function(t){return ["PIX","Cartão de crédito","Cartão de débito"].indexOf(t)>-1||"Escolha uma das opções: PIX, Cartão de crédito ou Cartão de débito."}},
  {k:"obs",q:"Quer deixar alguma mensagem ou pergunta para a equipe organizadora?",c:["Não, obrigado(a)"],ph:"Ou escreva aqui"}
 ];
-var LABEL={tipo:"Participação",nome:"Nome",whats:"WhatsApp",email:"E-mail",nasc:"Nascimento",cidade:"Cidade",primeira:"Primeiro retiro",saude:"Saúde/alimentação",pagto:"Forma de pagamento",obs:"Mensagem"};
+var LABEL={tipo:"Participação",nome:"Nome",whats:"WhatsApp",email:"E-mail",nasc:"Nascimento",cidade:"Cidade",cev:"CEV",nivel:"Nível formativo",primeira:"Primeiro retiro",saude:"Saúde/alimentação",pagto:"Forma de pagamento",obs:"Mensagem"};
 var $=function(i){return document.getElementById(i)};
 var log=$("log"),inp=$("in"),form=$("f"),opts=$("opts"),act=$("act");
 function put(el){log.insertBefore(el,opts)}
@@ -263,9 +265,10 @@ function intro(){
     "Em que posso ajudar?"
   ],faqMenu);
 }
-function progress(){var sv=data.tipo==="Servo",px=0;for(var q=0;q<STEPS.length;q++)if(STEPS[q].k==="pagto")px=q;var pos=i+1-(sv&&i>px?1:0),tt=STEPS.length-(sv?1:0);$("pg").style.width=Math.round(Math.min(pos-1,tt)/tt*100)+"%";$("stp").textContent=pos>tt?"Revisão final":"Pergunta "+pos+" de "+tt}
+function vis(s){return !s.only||s.only===(data.tipo||"Cursista")}
+function progress(){var vs=STEPS.filter(vis),done=STEPS.slice(0,i).filter(vis).length,tt=vs.length;$("pg").style.width=Math.round(Math.min(done,tt)/tt*100)+"%";$("stp").textContent=done>=tt?"Revisão final":"Pergunta "+(done+1)+" de "+tt}
 function ask(){
-  if(i<STEPS.length&&STEPS[i].k==="pagto"&&data.tipo==="Servo"){data.pagto="Servo (sem pagamento)";i++}
+  while(i<STEPS.length&&!vis(STEPS[i])){if(STEPS[i].k==="pagto")data.pagto="Servo (sem pagamento)";i++}
   progress();
   if(i>=STEPS.length)return review();
   var s=STEPS[i];
@@ -287,7 +290,7 @@ inp.addEventListener("input",function(){
 });
 form.onsubmit=function(e){e.preventDefault();var t=inp.value;inp.value="";answer(t)};
 
-function summary(){return STEPS.filter(function(s){return !(s.k==="pagto"&&data.tipo==="Servo")}).map(function(s){return LABEL[s.k]+": "+data[s.k]}).join("\n")}
+function summary(){return STEPS.filter(vis).map(function(s){return LABEL[s.k]+": "+data[s.k]}).join("\n")}
 function review(){
   clearUI();
   bot("Confira seus dados:\n\n"+summary()+"\n\nTudo certo para enviar a inscrição?",function(){
